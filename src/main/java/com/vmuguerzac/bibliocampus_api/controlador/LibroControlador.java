@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController 
 @RequestMapping("/api/libros")
-@CrossOrigin(origins = "http://localhost:4200")
 public class LibroControlador {
     // inyeccion de dependencias
     private final LibroServicio libroServicio;
