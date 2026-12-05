@@ -16,5 +16,7 @@ public interface PrestamoRepositorio extends JpaRepository<Prestamo, Long>{
     // busqueda de todos los usuarios
     @Query("SELECT p FROM Prestamo p JOIN FETCH p.libro ORDER BY p.fecha DESC, p.id DESC")
     List<Prestamo> obtenerTodosPrestamos();
+
+    boolean existsByLibroId(Long libroId);
     
 }

@@ -10,14 +10,17 @@ import org.springframework.web.server.ResponseStatusException;
 import com.vmuguerzac.bibliocampus_api.dto.LibroSolictud;
 import com.vmuguerzac.bibliocampus_api.modelos.Libro;
 import com.vmuguerzac.bibliocampus_api.repositorio.LibroRepositorio;
+import com.vmuguerzac.bibliocampus_api.repositorio.PrestamoRepositorio;
 
 @Service 
 public class LibroServicio {
     private final LibroRepositorio libroRepositorio;
+    private final PrestamoRepositorio prestamoRepositorio;
 
-    public LibroServicio(LibroRepositorio instancia){
-        this.libroRepositorio = instancia;
-    } 
+    public LibroServicio(LibroRepositorio libroRepositorio, PrestamoRepositorio prestamoRepositorio) {
+        this.libroRepositorio = libroRepositorio;
+        this.prestamoRepositorio = prestamoRepositorio;
+    }
 
     // Regla: no se repite la combinacion titulo mas autor (409)
     public Libro crearLibro(LibroSolictud datosLibro){
@@ -43,10 +46,13 @@ public class LibroServicio {
         return libroRepositorio.save(libro); // UPDATE ya que el libro tiene ID
     }
 
-    public void eliminarLibro(Long id){
+    public void eliminarLibro(Long id) {
         Libro libro = obtenerLibro(id);
-        // Al implementar prestamos no deberiamos poder eliminar un libro que tiene prestamo
-        // prestamoServicio.existsByLibroId(id);
+        // Regla: un libro con préstamos no se puede eliminar (409)
+        if (prestamoRepositorio.existsByLibroId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se puede eliminar: el libro tiene préstamos registrados");
+        }
         libroRepositorio.delete(libro);
     }
 
